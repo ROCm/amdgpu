@@ -1117,6 +1117,19 @@ static inline bool kfd_dlog_uses_exponent_contract(struct kfd_node *dev)
 }
 
 /*
+ * gfx950 (GC9.5.0) dispatch-log is disabled. MEC firmware (up to at least
+ * 0x2c) saves a preempted dispatch's COMPUTE_PGM_RSRC3 in MQD DW46, which the
+ * dispatch-log producer fields (DW43-DW53) overwrite on every update_mqd() and
+ * restore_mqd(). Waves launched after the queue resumes then get a wrong
+ * ACCUM_OFFSET and silently corrupt VGPRs. Gate on the MEC firmware version
+ * here once a firmware implements the dispatch-log MQD contract.
+ */
+static inline bool kfd_dlog_gfx950_supported(struct kfd_node *dev)
+{
+	return false;
+}
+
+/*
  * Smallest per-pipe size exponent that admits an armed notify exponent both >= 1
  * and strictly below it (KFD policy: fire well within a wrap so a poller is woken
  * before the ring laps). Below this a bound exponent-contract stream would have

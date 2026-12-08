@@ -796,8 +796,13 @@ u32 kfd_dispatch_log_node_num_regions(struct kfd_node *dev)
 		return 0;
 
 	switch (KFD_GC_VERSION(dev)) {
-	/* gfx950: four regions (one per MEC pipe); 9.4.3/9.4.4 unsupported. */
+	/*
+	 * gfx950: four regions (one per MEC pipe), but disabled until the MEC
+	 * firmware stops using DW46; 9.4.3/9.4.4 unsupported.
+	 */
 	case IP_VERSION(9, 5, 0):
+		if (!kfd_dlog_gfx950_supported(dev))
+			return 0;
 		num_regions = 4;
 		break;
 	/* gfx12: two regions (one per MEC pipe). */
