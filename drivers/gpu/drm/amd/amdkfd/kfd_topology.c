@@ -553,9 +553,10 @@ static const char kfd_dlog_stream_format_ksy_gfx950[] =
 
 /*
  * The KFD-owned VMID0 stream (kfd_dlog_stream.c) is supported on gfx12.0.x,
- * GC12.1.0 and gfx950/GC9.5.0. No other GC version has an in-tree producer, so
- * no stream-format file is served for them (GC9.4.3/9.4.4 use the old
- * pre-existing dispatch-log format instead).
+ * GC12.1.0 and gfx950/GC9.5.0 (gfx950 only when kfd_dlog_gfx950_supported()).
+ * No other GC version has an in-tree producer, so no stream-format file is
+ * served for them (GC9.4.3/9.4.4 use the old pre-existing dispatch-log format
+ * instead).
  */
 static const char *kfd_dlog_stream_format_ksy(struct kfd_node *dev)
 {
@@ -568,7 +569,8 @@ static const char *kfd_dlog_stream_format_ksy(struct kfd_node *dev)
 	case IP_VERSION(12, 1, 0):
 		return kfd_dlog_stream_format_ksy_gfx12;
 	case IP_VERSION(9, 5, 0):
-		return kfd_dlog_stream_format_ksy_gfx950;
+		return kfd_dlog_gfx950_supported(dev) ?
+		       kfd_dlog_stream_format_ksy_gfx950 : NULL;
 	default:
 		return NULL;
 	}

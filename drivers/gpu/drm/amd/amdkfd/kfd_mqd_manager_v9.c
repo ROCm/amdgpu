@@ -179,10 +179,15 @@ static void set_priority(struct v9_mqd *m, struct queue_properties *q)
 	m->cp_hqd_pipe_priority = pipe_priority_map[q->priority];
 }
 
-/* KFD-owned VMID0 dispatch-log is only implemented for gfx950/GC9.5.0. */
+/*
+ * KFD-owned VMID0 dispatch-log is only implemented for gfx950/GC9.5.0, and is
+ * currently disabled there (see kfd_dlog_gfx950_supported()). When disabled,
+ * DW43-DW53 are left to the firmware and never written by KFD.
+ */
 static bool dispatch_record_supported_v9(struct kfd_node *dev)
 {
-	return KFD_GC_VERSION(dev) == IP_VERSION(9, 5, 0);
+	return KFD_GC_VERSION(dev) == IP_VERSION(9, 5, 0) &&
+	       kfd_dlog_gfx950_supported(dev);
 }
 
 /*
