@@ -229,7 +229,9 @@ int amdgpu_ib_schedule(struct amdgpu_ring *ring, struct amdgpu_job *job,
 					    job->gws_size, job->oa_base,
 					    job->oa_size);
 
-	if ((ib->flags & AMDGPU_IB_FLAG_EMIT_MEM_SYNC) && ring->funcs->emit_mem_sync)
+	if (((ib->flags & AMDGPU_IB_FLAG_EMIT_MEM_SYNC) ||
+	     ring->funcs->type == AMDGPU_RING_TYPE_GFX) &&
+	    ring->funcs->emit_mem_sync)
 		ring->funcs->emit_mem_sync(ring);
 
 	if (ring->funcs->emit_wave_limit &&
