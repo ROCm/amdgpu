@@ -2769,7 +2769,11 @@ static void send_exception_work_handler(struct work_struct *work)
 
 out:
 	kthread_unuse_mm(mm);
-	mmput(mm);
+	/*
+	 * The caller waits for this work with p->mutex held, and exit_mmap()
+	 * needs p->mutex: never drop the last reference here.
+	 */
+	mmput_async(mm);
 }
 
 int kfd_send_exception_to_runtime(struct kfd_process *p,
